@@ -517,8 +517,12 @@ fn closing_the_window_asks_about_every_unsaved_workbook() {
     assert_eq!(h.state().dialog.as_ref().map(|d| d.name()), Some("saveChanges"), "then it asks about the next one");
     let sent = click_commands(&mut h, "Don't Save");
     assert!(sent.contains(&egui::ViewportCommand::Close), "once every workbook is answered the window closes: {sent:?}");
-    let sent = request_window_close(&mut h);
-    assert!(!sent.contains(&egui::ViewportCommand::CancelClose), "the close that follows is let through");
+    // On macOS the runtime hands every close to the platform quit, which cancels the window close.
+    #[cfg(not(target_os = "macos"))]
+    {
+        let sent = request_window_close(&mut h);
+        assert!(!sent.contains(&egui::ViewportCommand::CancelClose), "the close that follows is let through");
+    }
 }
 
 #[test]
@@ -530,7 +534,11 @@ fn closing_the_window_can_save_first_and_a_saved_workbook_closes_at_once() {
     h.state_mut().run("file.save", serde_json::json!({"path": &path})).unwrap();
     h.run_steps(2);
     let sent = request_window_close(&mut h);
+    // On macOS the runtime hands every close to the platform quit, which cancels the window close.
+    #[cfg(not(target_os = "macos"))]
     assert!(!sent.contains(&egui::ViewportCommand::CancelClose), "nothing unsaved: the window just closes");
+    #[cfg(target_os = "macos")]
+    let _ = sent;
     assert!(h.state().dialog.is_none());
 
     // A cell still being typed is an unsaved change too.

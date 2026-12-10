@@ -599,7 +599,7 @@ fn language_switch_renders_the_ribbon_and_persists() {
     // the documented no-font gap, not a missing-glyph or accessibility opt-out.
     let languages: Vec<Language> = Language::ALL
         .into_iter()
-        .filter(|l| gridcraft_ui_egui::theme::craft_fonts_loaded() || !matches!(l, Language::Ja | Language::Ko | Language::Zh))
+        .filter(|l| gridcraft_ui_egui::theme::craft_fonts_loaded() || !matches!(l, Language::Ja | Language::Ko | Language::Zh | Language::Vi))
         .collect();
     for language in languages {
         h.state_mut().run("app.language.set", json!({"language": language.code()})).unwrap();
@@ -1488,7 +1488,13 @@ fn column_autocomplete_skips_ambiguous_prefixes_and_numbers() {
 #[test]
 fn column_autocomplete_folds_case_beyond_ascii() {
     let mut s = blank();
-    s.execute("range.setValues", json!({"range": "A1", "values": [["Ébène"], ["Ébano"], ["ébano"], ["STRAẞENBAHN"]]})).unwrap();
+    // "ẞ" has no glyph in egui's bundled faces; without the pinned craft-fonts input that row is left out.
+    let sharp_s = gridcraft_ui_egui::theme::craft_fonts_loaded();
+    let mut rows = vec![json!(["Ébène"]), json!(["Ébano"]), json!(["ébano"])];
+    if sharp_s {
+        rows.push(json!(["STRAẞENBAHN"]));
+    }
+    s.execute("range.setValues", json!({"range": "A1", "values": rows})).unwrap();
     s.execute("selection.set", json!({"cell": "A5"})).unwrap();
     let mut h = harness(s);
     text(&mut h, "éba");
@@ -1497,6 +1503,9 @@ fn column_autocomplete_folds_case_beyond_ascii() {
     text(&mut h, "éb");
     assert_eq!(completion(&h).1, None, "Ébène and Ébano differ past the prefix");
     h.state_mut().cancel_edit();
+    if !sharp_s {
+        return;
+    }
     // "ß" is two bytes, "ẞ" three: the proposed rest starts after the fifth character, not the sixth byte.
     text(&mut h, "straß");
     assert_eq!(completion(&h), ("straß".into(), Some("STRAẞENBAHN".into())));
