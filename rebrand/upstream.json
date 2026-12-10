@@ -2,8 +2,8 @@
   "repo": "storytold/gridcraft",
   "follows": "branch",
   "branch": "main",
-  "commit": "f2934fd0096d72b5e42194611a2b99ff1ab980b7",
-  "date": "2026-11-28",
+  "commit": "5f6154dd0638e8c77ed71821bcfdfa591a822792",
+  "date": "2026-12-10",
   "conflicts": "theirs",
   "runner": "macos-latest",
   "verify": "cargo test --workspace --no-fail-fast"
