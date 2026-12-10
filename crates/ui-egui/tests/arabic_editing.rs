@@ -14,7 +14,11 @@ fn editing(text: &str, formula_bar: bool) -> egui_kittest::Harness<'static, Shee
     session.new_workbook();
     session.execute("cell.set", json!({"cell": "A1", "input": text})).unwrap();
     let mut h = egui_kittest::Harness::builder()
-        .with_context_setup(gridcraft_ui_egui::framework::install_headless)
+        .with_context_setup(|ctx| {
+            gridcraft_ui_egui::framework::install_headless(ctx);
+            craft_ui::fonts::load(ctx, gridcraft_ui_egui::theme::pinned_font_definitions());
+            gridcraft_ui_egui::theme::apply(ctx, false);
+        })
         .with_size(vec2(1200.0, 800.0))
         .build_ui_state(
             |ui, app: &mut SheetApp| {
@@ -22,7 +26,11 @@ fn editing(text: &str, formula_bar: bool) -> egui_kittest::Harness<'static, Shee
                 app.logic(&ctx);
                 app.ui(ui);
             },
-            SheetApp::new(session, Default::default()),
+            {
+                let mut app = SheetApp::new(session, Default::default());
+                app.use_prepared_fonts();
+                app
+            },
         );
     h.run_steps(4);
     if formula_bar {

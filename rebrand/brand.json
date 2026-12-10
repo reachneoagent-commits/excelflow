@@ -21,17 +21,17 @@
       "replace": "\"Excelflow doesn't open"
     },
     {
-      "file": "apps/gridcraft/src/app_dirs.rs",
+      "file": "crates/mcp/src/agents.rs",
       "find": "Application Support/GridCraft\"",
       "replace": "Application Support/Excelflow\""
     },
     {
-      "file": "apps/gridcraft/src/app_dirs.rs",
+      "file": "crates/mcp/src/agents.rs",
       "find": ".join(\"GridCraft\")",
       "replace": ".join(\"Excelflow\")"
     },
     {
-      "file": "apps/gridcraft/src/app_dirs.rs",
+      "file": "crates/mcp/src/agents.rs",
       "find": ".join(\"gridcraft\")",
       "replace": ".join(\"excelflow\")"
     },
