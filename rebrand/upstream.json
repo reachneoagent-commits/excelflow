@@ -2,8 +2,8 @@
   "repo": "storytold/gridcraft",
   "follows": "branch",
   "branch": "main",
-  "commit": "ecf2ba8094b6f8c83f3c1d5beb251d52eb34a3ce",
-  "date": "2026-12-18",
+  "commit": "894b418bf24f4366c83e35a964567c876cfe6df1",
+  "date": "2026-12-19",
   "conflicts": "theirs",
   "runner": "macos-latest",
   "verify": "D=\"${RUNNER_TEMP:-/tmp}/craft-fonts\" && rm -rf \"$D\" && git clone -q --depth 1 https://github.com/storytold/craft-fonts \"$D\" && CRAFT_FONTS_DIR=\"$D\" cargo test --workspace --no-fail-fast -- --skip chinese_ui_text_prefers_the_chinese_face $SKIP_ARGS"
