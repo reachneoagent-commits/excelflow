@@ -26,7 +26,9 @@ jobs:
           ref: ${{ inputs.tag }}
 
       - name: Build excelflow (release, Windows x64)
-        run: cargo build --release -p gridcraft
+        run: |
+          $env:FLOWAPPS_VERSION = $env:TAG.TrimStart('v')
+          cargo build --release -p gridcraft
 
       - name: Package portable zip
         shell: pwsh

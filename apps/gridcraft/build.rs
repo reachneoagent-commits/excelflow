@@ -62,6 +62,10 @@ fn main() {
         // The Launcher compares the PE ProductVersion with the exact feed identity.
         res.set("ProductVersion", &built_version);
     }
+    // FlowApps releases are numbered apart from upstream; the Launcher checks this number.
+    if let Ok(version) = std::env::var("FLOWAPPS_VERSION") {
+        res.set("ProductVersion", &version);
+    }
     if let Err(e) = res.compile() {
         if std::env::var_os("GRIDCRAFT_REQUIRE_WINRES").is_some() {
             eprintln!("embedding Windows resources failed: {e}");
